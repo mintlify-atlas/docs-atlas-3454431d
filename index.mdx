@@ -1,97 +1,63 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Universal Android Debloater"
+description: "Remove bloatware from your Android device without root. Improve privacy, security, and battery life using a simple cross-platform GUI."
 ---
 
-## Setting up
+Universal Android Debloater (UAD) is a cross-platform desktop application written in Rust that connects to your Android device over USB and lets you safely uninstall or disable pre-installed system apps — no root required.
 
-Get your documentation site up and running in minutes.
+<Warning>
+  Always back up your device before making changes. Removing essential system packages can cause a boot loop, requiring a factory reset. UAD **cannot** brick your device, but it is your responsibility to review packages before removing them.
+</Warning>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download UAD for Windows, macOS, or Linux and install ADB.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Connect your device and start removing bloatware in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Package Lists" icon="list" href="/package-lists/overview">
+    Explore curated debloat lists for AOSP, Google, OEM manufacturers, and carriers.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="FAQ" icon="circle-question" href="/reference/faq">
+    Answers to common questions about safety, compatibility, and behaviour.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What UAD does
 
-Everything you need to create world-class documentation.
+UAD uses Android Debug Bridge (ADB) commands to manage system packages on your phone without requiring root access. It works by calling Android's Package Manager (`pm`) over a USB connection.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Uninstall or disable packages" icon="trash">
+    Remove pre-installed apps for your user account or disable them so they stop running.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Restore packages" icon="rotate-left">
+    Re-enable or reinstall any package you previously removed.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Backup and restore state" icon="floppy-disk">
+    Save the current state of all system apps and restore it at any time.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Multi-device and multi-user" icon="mobile-screen">
+    Manage several phones simultaneously and handle work profiles.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Supported platforms
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+UAD runs on **Windows**, **macOS**, and **Linux**. It supports Android devices from Android 4.4 (KitKat) through the latest releases.
+
+<Steps>
+  <Step title="Install ADB">
+    Install Android platform tools for your operating system — see the [Installation guide](/installation).
+  </Step>
+  <Step title="Enable USB Debugging">
+    Turn on Developer Options on your phone and enable **USB Debugging** — see [Connecting your device](/using-uad/connecting-device).
+  </Step>
+  <Step title="Download UAD">
+    Get the latest release from [GitHub](https://github.com/0x192/universal-android-debloater/releases) and launch it.
+  </Step>
+  <Step title="Debloat your device">
+    Select packages to remove, review the safety ratings, and apply your changes — see the [Quick Start guide](/quickstart).
+  </Step>
+</Steps>

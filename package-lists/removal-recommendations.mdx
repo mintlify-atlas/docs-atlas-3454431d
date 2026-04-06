@@ -1,0 +1,152 @@
+---
+title: "Removal recommendations"
+description: "What UAD's five safety ratings mean and how to use them to decide which packages are safe to remove from your device."
+---
+
+Every package in the UAD database carries a **removal recommendation** — a safety rating that reflects community consensus on whether removing that package is likely to cause problems. These ratings are determined by aggregating user reports across many devices and Android versions.
+
+<Note>
+  Ratings describe the *typical* outcome across many devices. Your specific
+  device, Android version, or carrier configuration may behave differently.
+  Always read the package description before removing anything.
+</Note>
+
+## Safety ratings
+
+<AccordionGroup>
+  <Accordion title="Recommended — safe for most users">
+    Packages rated **Recommended** are considered safe to remove for the
+    majority of users. Removing them results in no meaningful loss of
+    functionality, and in many cases improves privacy or battery life.
+
+    Typical examples include:
+    - Manufacturer telemetry and analytics agents
+    - Duplicate apps where a better alternative is already installed
+    - Startup diagnostics tools used only during device manufacturing
+    - Carrier promotional apps and splash screens
+
+    This is the default filter shown when you open UAD. Start here.
+
+  </Accordion>
+
+  <Accordion title="Advanced — some functionality may be lost">
+    Packages rated **Advanced** can be removed, but doing so may disable a
+    feature you use or expect. These packages are safe to remove *if you
+    understand what they do* and have confirmed you do not need them.
+
+    Typical examples include:
+    - Manufacturer media players and camera add-ons (replaceable with
+      third-party apps)
+    - OEM backup and restore utilities
+    - Carrier configuration and APN provisioning tools
+
+    Read the description carefully. If the package provides a feature you
+    actively use, leave it in place or find a replacement first.
+
+  </Accordion>
+
+  <Accordion title="Expert — significant system functionality may be impacted">
+    Packages rated **Expert** are deeper system components. Removing them can
+    affect core device behaviour in non-obvious ways, and the impact may not be
+    immediately apparent.
+
+    Typical examples include:
+    - MTP (Media Transfer Protocol) extensions used for USB file transfer
+    - Low-level OEM overlays and framework patches
+    - Update service components
+
+    Only remove **Expert** packages if you have a clear reason to do so and
+    understand the consequences. Test thoroughly after removal.
+
+  </Accordion>
+
+  <Accordion title="Unsafe — known to cause boot loops or critical failures">
+    <Warning>
+      Packages rated **Unsafe** have been reported to cause **boot loops or
+      critical system failures** on at least some device configurations.
+      Removing them may leave your device unable to boot, requiring a factory
+      reset to recover.
+
+      UAD hides Unsafe packages by default. You must explicitly enable **Expert
+      Mode** in Settings before they become visible.
+    </Warning>
+
+    Expert Mode is enabled via a checkbox in the UAD Settings panel. The
+    checkbox label reads:
+
+    > *Allow to uninstall packages marked as 'unsafe' (I KNOW WHAT I AM DOING)*
+
+    If you enable Expert Mode and decide to remove an Unsafe package, ensure
+    you have a full backup of your device data beforehand. After about five
+    failed boots, Android will automatically enter recovery mode, where a
+    factory reset can be performed — but all user data will be lost.
+
+  </Accordion>
+
+  <Accordion title="Unlisted — not in the database">
+    Packages rated **Unlisted** were detected on your connected device but do
+    not appear in the UAD database. No community research exists for them, so
+    UAD cannot offer any guidance on what they do or whether they are safe to
+    remove.
+
+    Treat Unlisted packages the same as Unsafe: do not remove them unless you
+    have independently identified what they are. You can search for the package
+    name online or in your device's developer documentation to learn more.
+
+  </Accordion>
+</AccordionGroup>
+
+## Filtering by rating
+
+The **Removal** dropdown in the UAD toolbar controls which safety tier is shown. The default is **Recommended**. To see packages from other tiers, change the filter to **Advanced**, **Expert**, or **All**.
+
+Unsafe packages remain hidden regardless of the filter setting until Expert Mode is turned on in Settings.
+
+## A note on Chinese phones
+
+<Note>
+  Xiaomi, Huawei, and other Chinese manufacturers sometimes reuse official AOSP
+  package names for their own modified, closed-source apps. If you own one of
+  these devices, check the **AOSP** list in addition to the **OEM** list —
+  packages that appear to be standard Android may actually be manufacturer
+  replacements with different behaviour.
+</Note>
+
+## Best practices
+
+<Tip>
+  Follow these guidelines to minimise the risk of problems when debloating your
+  device.
+</Tip>
+
+<Steps>
+  <Step title="Start with Recommended packages only">
+    The Recommended filter is the default for a reason. Work through it
+    completely before moving to Advanced or Expert tiers.
+  </Step>
+  <Step title="Read the description before removing">
+    Every package in the database has a description explaining what it does.
+    Take thirty seconds to read it. If the description mentions functionality
+    you use, skip that package.
+  </Step>
+  <Step title="Remove packages one at a time">
+    Avoid selecting and removing a large batch in one go. Remove a few
+    packages, then use your device normally for a while to verify nothing is
+    broken before continuing.
+  </Step>
+  <Step title="Check dependency warnings">
+    UAD displays dependency information where available. If a package you want
+    to remove is listed as a dependency of another package you rely on, leave
+    it in place.
+  </Step>
+  <Step title="Keep a backup">
+    Before making any significant changes — especially if you plan to touch
+    Advanced or Expert packages — take a full backup of your device. UAD also
+    logs all actions so you can see exactly what was removed.
+  </Step>
+  <Step title="Re-run UAD after OEM updates">
+    Major system updates from your manufacturer can reinstall previously removed
+    packages. After an OEM update, reopen UAD and check which packages have
+    returned.
+  </Step>
+</Steps>

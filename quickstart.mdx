@@ -1,80 +1,139 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Connect your Android device and start removing bloatware in under five minutes."
 ---
 
-## Get started in three steps
+This guide walks you through connecting your phone to UAD and making your first changes. By the end you will have uninstalled or disabled your first set of packages.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- ADB installed and available on your `PATH` — see the [Installation guide](/installation)
+- UAD binary downloaded and ready to run — see the [Installation guide](/installation)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Warning>
+  Back up your device before making any changes. If you accidentally remove a package required for the system to boot, Android will enter a boot loop and you will need to perform a factory reset to recover.
+</Warning>
 
-### Step 2: Deploy your changes
+## Steps
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Steps>
+  <Step title="Enable Developer Options on your phone">
+    Developer Options is a hidden menu that exposes USB Debugging and other advanced settings.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    1. Open **Settings** on your phone.
+    2. Navigate to **About phone**.
+    3. Tap **Build number** seven times in a row. You will see a message confirming that Developer Options have been unlocked.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Note>
+      On some Android skins, **Build number** is located under **Software information** or **About phone > Version information** rather than directly in **About phone**.
+    </Note>
+  </Step>
 
-### Step 3: Go live
+  <Step title="Enable USB Debugging">
+    1. Go back to **Settings** and open **Developer Options** (usually at the bottom of the Settings list).
+    2. Enable **USB Debugging**.
+    3. When prompted on your phone after connecting via USB, tap **Allow** to authorise the computer.
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Disconnect OEM accounts">
+    Before removing any OEM-specific packages, sign out of your manufacturer's account (Samsung account, Mi account, Huawei ID, and so on) in **Settings > Accounts**.
+
+    <Warning>
+      If you remove an OEM account package while still signed in, your device may become stuck on the lock screen because the phone can no longer verify your identity against the account service. Disconnect OEM accounts first.
+    </Warning>
+  </Step>
+
+  <Step title="Connect your phone to your PC via USB">
+    Use a USB cable to connect your phone to the computer running UAD. When your phone asks **Allow USB Debugging?**, tap **Allow** (and optionally tick **Always allow from this computer**).
+
+    You can confirm the connection is working before launching UAD:
+
+    ```bash
+    adb devices
+    ```
+
+    You should see your device listed with the status `device`. If it shows `unauthorized`, unlock your phone and accept the USB Debugging prompt.
+  </Step>
+
+  <Step title="Launch UAD">
+    Run the UAD binary. The application will go through a startup sequence shown in the status bar:
+
+    1. **Checking for updates** — UAD checks whether a newer version of itself is available.
+    2. **Downloading UAD lists** — UAD fetches the latest package database from GitHub. This requires an internet connection on first launch.
+    3. **Finding phones** — UAD polls ADB every 500 ms until a connected device is found (up to one minute).
+    4. **Loading packages** — UAD reads the list of installed system packages from your phone.
+    5. **Ready** — The package list is displayed and you can start making selections.
+
+    <Note>
+      You can connect your phone after launching UAD. The device detection step retries automatically — you do not need to restart the application.
+    </Note>
+  </Step>
+
+  <Step title="Filter the package list">
+    UAD loads every system package from your device. Use the filter controls to narrow the list:
+
+    - **List filter** — Show packages from a specific category: **All**, **AOSP**, **Google**, **OEM**, **Carrier**, or **Misc**.
+    - **Removal rating filter** — Show packages by how safe they are to remove:
+      - **Recommended** — Safe to remove for all users. Unlikely to affect core functionality.
+      - **Advanced** — Safe for most users, but may affect specific features.
+      - **Expert** — Removable but may break things on certain devices or configurations.
+      - **Unsafe** — High risk. Only remove if you know exactly what you are doing.
+
+    Start with the **Recommended** filter and your OEM's list to find the safest packages to remove first.
+  </Step>
+
+  <Step title="Review individual packages">
+    Click any package row to expand its details panel. This shows:
+
+    - The package name and which list it belongs to
+    - A description of what the package does
+    - Its removal recommendation rating
+    - Any dependencies or packages that depend on it
+
+    Read descriptions carefully before selecting packages. The community database is accurate for most devices, but OEM customisations mean behaviour can vary by model.
+  </Step>
+
+  <Step title="Select packages">
+    Use the checkboxes to select the packages you want to remove. You can select multiple packages and apply the action to all of them at once.
+
+    <Tip>
+      Chinese phone users (Xiaomi, Huawei, and similar) may need to check the **AOSP** list as well, because some manufacturers use AOSP package names for their own modified, closed-source replacements.
+    </Tip>
+  </Step>
+
+  <Step title="Apply your changes">
+    Click the action button to **Uninstall** or **Disable** the selected packages.
+
+    - **Uninstall** removes the package for your user account. It can be restored at any time.
+    - **Disable** prevents the package from running without fully uninstalling it. Available on Android 6.0+.
+
+    UAD runs ADB commands in parallel and updates the UI in real time as each package is processed. All actions are written to a log file so you have a permanent record of every change made.
+  </Step>
+</Steps>
+
+## Important notes
+
+<Warning>
+  After your OEM pushes a system update, previously uninstalled packages may be reinstalled. Run UAD again after any significant system update to re-apply your debloat selections.
+</Warning>
+
+<Note>
+  All your actions are logged. Log files are stored in the platform cache directory (`~/.cache/uad/` on Linux, `~/Library/Caches/uad/` on macOS, `%LocalAppData%\uad\` on Windows). Check the log if a package action fails or you want to review what was changed.
+</Note>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Managing packages" icon="list-check" href="/using-uad/managing-packages">
+    Learn about package states, bulk actions, and how to restore packages.
+  </Card>
+  <Card title="Backup and restore" icon="floppy-disk" href="/using-uad/backup-restore">
+    Save the current state of your device and restore it after OEM updates.
+  </Card>
+  <Card title="Package lists" icon="list" href="/package-lists/overview">
+    Explore the full package database by manufacturer, carrier, and list type.
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/reference/faq">
+    Answers to common questions about safety, compatibility, and edge cases.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,0 +1,94 @@
+---
+title: "Connecting your device"
+description: "Prepare your Android device and connect it to UAD via ADB."
+---
+
+Before UAD can read or modify packages on your phone, you need to enable USB debugging and establish an ADB connection.
+
+<Warning>
+  Disconnect from all OEM accounts (Samsung, Xiaomi, Huawei, etc.) before starting. If you remove an OEM account package while still signed in, the phone may lock you out because it can no longer associate your identity.
+</Warning>
+
+## Enabling developer options and USB debugging
+
+<Steps>
+  <Step title="Enable Developer Options">
+    On your phone, go to **Settings → About Phone** and tap **Build Number** seven times in quick succession. You'll see a message confirming that Developer Options are now enabled.
+
+    <Tip>
+      On some manufacturer skins (MIUI, One UI), the Build Number may be nested under **Settings → About Phone → Software Information**.
+    </Tip>
+  </Step>
+
+  <Step title="Turn on USB Debugging">
+    Go to **Settings → Developer Options** and enable **USB Debugging**. Confirm the prompt if one appears.
+  </Step>
+
+  <Step title="Disconnect OEM accounts">
+    Sign out of any manufacturer accounts (Samsung Account, Mi Account, Huawei ID, etc.) from **Settings → Accounts**. You can re-add them after you have finished debloating.
+  </Step>
+
+  <Step title="Connect via USB and authorize">
+    Plug your phone into your computer with a USB cable. On the phone, set the USB connection mode to **File Transfer (MTP)** — avoid Charging Only mode, which may prevent ADB from seeing the device.
+
+    A dialog will appear on your phone asking whether to allow USB debugging from your computer. Tap **Allow**. Check **Always allow from this computer** to avoid being prompted again.
+  </Step>
+
+  <Step title="Launch UAD">
+    Start UAD. It will automatically run `adb devices` and wait up to 60 seconds (polling every 500 ms) for a device to appear. Once your phone is detected, UAD reads its brand, model, and Android SDK version before loading the package list.
+  </Step>
+</Steps>
+
+## How UAD detects devices
+
+UAD calls `adb devices` and parses the output with the regular expression `\n(\S+)\s+device`. Each line that matches identifies one connected device by its ADB serial ID (e.g., `emulator-5554` or `R5CT103ABCD`).
+
+For every device found, UAD queries three properties:
+
+| Property | ADB command | Example output |
+|---|---|---|
+| Brand + model | `getprop ro.product.brand` + `getprop ro.product.model` | `Samsung Galaxy S21` |
+| Android SDK version | `getprop ro.build.version.sdk` | `31` |
+| User list | `pm list users` | `UserInfo{0:Owner:c13}` |
+
+The combined brand and model string is what you see in the device picker in the UAD header.
+
+## Multi-device support
+
+You can connect more than one Android phone simultaneously. UAD detects all devices that appear in `adb devices` and displays them in a dropdown so you can switch between them. Settings (including multi-user mode and disable mode) are stored per device, so each phone keeps its own configuration.
+
+## Troubleshooting
+
+If your device is not detected after launching UAD, work through the following checks:
+
+**Check the USB cable.** Data-only or charging-only cables will not carry ADB traffic. Try a different cable or port.
+
+**Check the USB connection mode.** On your phone, pull down the notification shade and look for a "USB" notification. Change the mode to **File Transfer (MTP)** or **PTP**.
+
+**Verify USB Debugging is still on.** Some devices disable USB Debugging automatically after a reboot or OS update.
+
+**Run `adb devices` manually** to rule out an ADB installation issue:
+
+```bash
+adb devices
+```
+
+Expected output:
+```
+List of devices attached
+R5CT103ABCD	device
+```
+
+If the device shows as `unauthorized` instead of `device`, check your phone for an unacknowledged authorization dialog and tap **Allow**.
+
+**Restart the ADB server** if the device is not listed at all:
+
+```bash
+adb kill-server
+adb start-server
+adb devices
+```
+
+<Note>
+  UAD requires ADB to be installed and available on your system `PATH`. If you see the error "ADB was not found", install the Android platform tools for your operating system and ensure the `adb` binary is accessible from your terminal.
+</Note>

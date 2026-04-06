@@ -1,0 +1,84 @@
+---
+title: "Manufacturer debloat lists"
+description: "Which Android phone manufacturers have curated OEM package lists in UAD, and what to know before debloating each brand."
+---
+
+Every major Android manufacturer ships devices with a layer of pre-installed software on top of AOSP and Google apps. UAD includes curated lists for the most common brands, identifying manufacturer-specific packages and rating how safely each one can be removed.
+
+OEM packages are categorised under the **OEM** list in UAD. Use the **List** dropdown in the toolbar and select **oem** to show only manufacturer packages for your connected device.
+
+## Supported manufacturers
+
+The table below reflects the current state of UAD's manufacturer coverage.
+
+| Manufacturer   | Status      | Notes                                                        |
+| -------------- | ----------- | ------------------------------------------------------------ |
+| Asus           | Supported   |                                                              |
+| Fairphone      | Supported   |                                                              |
+| Google (Pixel) | Supported   |                                                              |
+| Huawei         | Supported   | See Chinese phone note below                                 |
+| LG             | Supported   |                                                              |
+| Motorola       | Supported   |                                                              |
+| Nokia          | Supported   |                                                              |
+| OnePlus        | Supported   |                                                              |
+| Oppo           | Supported   |                                                              |
+| Realme         | Supported   |                                                              |
+| Samsung        | Supported   | One of the most comprehensive lists; see Samsung note below  |
+| Sony           | Supported   |                                                              |
+| Tecno          | Supported   |                                                              |
+| Unihertz       | Supported   |                                                              |
+| Vivo / iQOO    | Supported   |                                                              |
+| Xiaomi         | Supported   | See Chinese phone note below                                 |
+| ZTE            | Supported   |                                                              |
+| Archos         | Not yet supported |                                                         |
+| Blackberry     | Not yet supported |                                                         |
+| Gionee         | Not yet supported |                                                         |
+| HTC            | Not yet supported |                                                         |
+| iQOO (standalone) | Not yet supported |                                                    |
+| TCL            | Not yet supported |                                                         |
+| Wiko           | Not yet supported |                                                         |
+
+If your manufacturer is not listed, OEM packages from that device will appear in the **Unlisted** category. You can still identify and remove them, but no community guidance is available.
+
+## Samsung
+
+Samsung devices ship with one of the largest pre-installed software footprints of any Android manufacturer. The Samsung entry in UAD's database is among the most thoroughly documented, covering:
+
+- Knox security and management components
+- Samsung account and cloud services
+- Bixby assistant and related services
+- Samsung-branded duplicates of standard Google apps (browser, email, keyboard, etc.)
+- Various telemetry, diagnostics, and device care utilities
+
+Samsung's list is large — take time to read the descriptions and remove packages incrementally rather than in bulk.
+
+## Chinese phone manufacturers (Xiaomi and Huawei)
+
+<Note>
+  Xiaomi and Huawei sometimes use official AOSP package names for their own
+  modified, closed-source replacements. A package ID that looks like a standard
+  Android component may actually be a manufacturer-customised version with
+  different behaviour.
+
+  When debloating a Xiaomi or Huawei device, check both the **OEM** list and
+  the **AOSP** list. Do not assume an AOSP-named package behaves identically to
+  its upstream counterpart on these devices.
+</Note>
+
+## OEM updates reinstall removed packages
+
+<Warning>
+  When your manufacturer pushes a major software update (e.g. an Android
+  version upgrade or a large security patch), previously removed system packages
+  may be reinstalled. This is a known Android limitation — OEM updates can
+  restore the original factory package set.
+
+  After any significant OEM update, reopen UAD and review which packages have
+  returned. You will need to remove them again.
+</Warning>
+
+## Contributing OEM packages
+
+If you own a device from a manufacturer that is not yet supported, or you have found packages missing from an existing list, contributions are welcome.
+
+See the [contributing guide](https://github.com/0x192/universal-android-debloater/wiki) for instructions on how to add new entries to the database, including the required fields and how to determine an appropriate safety rating.

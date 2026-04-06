@@ -1,0 +1,110 @@
+---
+title: "FAQ"
+description: "Answers to frequently asked questions about Universal Android Debloater."
+---
+
+<AccordionGroup>
+  <Accordion title="Can UAD brick my device?">
+    No. The worst case scenario is a boot loop caused by removing a package that is essential during the boot process. After approximately 5 failed system boots, Android automatically enters recovery mode. From there, you will need to perform a **factory reset**.
+
+    This is why making a backup before debloating is critical. However, you **cannot permanently brick your device** with UAD — the hardware will always remain functional.
+  </Accordion>
+
+  <Accordion title="What is the difference between Uninstall and Disable?">
+    | Action | What it does | Data cleared | Space freed |
+    | --- | --- | --- | --- |
+    | **Uninstall** | Removes the package for the current user. The package still exists on the system partition and can be restored. | Yes | Slightly more |
+    | **Disable** | Keeps the package installed but prevents it from running. Clears its data and stops background activity. | Yes | Less |
+
+    **Disable is the safer option.** Uninstall frees marginally more storage but carries a slightly higher risk if the package turns out to be needed. When in doubt, disable first and uninstall only once you have confirmed nothing is broken.
+  </Accordion>
+
+  <Accordion title="Why can't I truly uninstall system apps without root?">
+    Android's `pm uninstall --user X` command only removes the package for the specified user — the APK itself remains on the `/system` partition and is never deleted. This means:
+
+    - The package can always be restored with `cmd package install-existing`.
+    - OEM system updates can re-install the package.
+    - No permanent storage is reclaimed from the system partition.
+
+    Deleting files from `/system` requires root access, which UAD intentionally does not require. This trade-off is what makes UAD safe: you can always undo any action.
+  </Accordion>
+
+  <Accordion title="How are the removal recommendations chosen?">
+    The UAD community tests packages across many devices and reports the observed behavior. Each package is assigned one of four recommendation levels:
+
+    | Level | Meaning |
+    | --- | --- |
+    | **Recommended** | Safe to remove for most users. No important functionality is lost. |
+    | **Advanced** | Removing this package causes some features to be unavailable. Proceed only if you understand what you are losing. |
+    | **Expert** | Significant system impact. May break core functionality on certain devices or Android versions. |
+    | **Unsafe** | Known to cause boot loops or break critical system features on some devices. Requires expert mode to be enabled in UAD settings. |
+
+    These ratings are community-sourced and based on real-world testing. Individual device behavior may vary — always check the package description before acting.
+  </Accordion>
+
+  <Accordion title="Why does my OEM re-install apps after an update?">
+    OEM system updates (firmware updates) can restore previously uninstalled system packages as part of the update process. This is normal behavior and not a bug in UAD.
+
+    After applying an OEM update, run UAD again and re-apply your debloat selections. If you made a backup in UAD before the update, you can use the Backup/Restore feature to quickly re-apply your previous state.
+  </Accordion>
+
+  <Accordion title="Why is Disable mode not available on my device?">
+    Disable mode requires **Android 6.0 (SDK 23) or higher**. The ADB commands that disable packages without root (`pm disable-user`) do not function correctly on older Android versions.
+
+    On devices running Android 5.x (Lollipop) or earlier, UAD uses `pm hide` (5.x) or `pm block` (4.4 KitKat) to approximate the same behavior when using "uninstall" mode. The Disable toggle in the UAD settings will be greyed out for unsupported devices.
+  </Accordion>
+
+  <Accordion title="I removed a package and now something is broken — how do I restore it?">
+    <Steps>
+      <Step title="Filter for removed packages">
+        In UAD's package list, use the state filter dropdown and select **Uninstalled** or **Disabled** to show only packages you have acted on.
+      </Step>
+      <Step title="Find and select the package">
+        Locate the package that is causing the issue. Click it to select it.
+      </Step>
+      <Step title="Restore the package">
+        Click the **Restore** button. UAD will run the appropriate ADB command to reinstall or re-enable the package for your device's Android version.
+      </Step>
+    </Steps>
+
+    If UAD itself cannot launch because a critical package was removed, see the [troubleshooting guide](/reference/troubleshooting) for recovery steps.
+  </Accordion>
+
+  <Accordion title="Can I use UAD over Wi-Fi ADB?">
+    Yes. UAD uses the `adb` binary on your system and does not restrict the connection type. As long as ADB has an active connection to the device, UAD will detect it.
+
+    To connect over Wi-Fi, first establish the connection from a terminal:
+
+    ```bash
+    adb connect <ip_address>:<port>
+    ```
+
+    Then launch UAD — it will detect the wirelessly connected device the same way it detects a USB-connected one.
+
+    <Note>
+      On Android 11 and later, you can enable Wireless Debugging directly from Developer Options without needing a USB connection first.
+    </Note>
+  </Accordion>
+
+  <Accordion title="What about Chinese phones (Xiaomi, Huawei, etc.)?">
+    Manufacturers such as Xiaomi and Huawei have historically used AOSP package names for their own heavily modified, closed-source apps. This means a package like `com.android.browser` on a Xiaomi device may actually be Xiaomi's custom browser, not the AOSP browser.
+
+    When debloating Chinese devices:
+
+    - Check **both** the OEM list (e.g., `xiaomi`) and the AOSP list.
+    - Read package descriptions carefully — many entries include device-specific notes.
+    - Start with **Recommended** packages only and verify system stability before proceeding to Advanced or Expert.
+  </Accordion>
+
+  <Accordion title="Where are logs stored?">
+    UAD writes a dated log file on every run. The file is named `UAD_YYYYMMDD.log` and is located in the platform-specific cache directory:
+
+    | OS | Log location |
+    | --- | --- |
+    | Linux | `~/.cache/uad/` |
+    | Windows | `%LOCALAPPDATA%\uad\` |
+    | macOS | `~/Library/Caches/uad/` |
+
+    UAD appends to the current day's log file rather than overwriting it. A new file is created each day on launch. Log files are useful for diagnosing errors — include them when filing a bug report.
+  </Accordion>
+</AccordionGroup>

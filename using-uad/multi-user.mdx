@@ -1,0 +1,100 @@
+---
+title: "Multi-user and work profiles"
+description: "Manage packages across Android users and work profiles in UAD."
+---
+
+Android supports multiple user accounts on a single device. Each user has its own isolated app space, and packages can be in different states for different users. UAD exposes this system through a user picker and a multi-user mode toggle.
+
+## How Android users work
+
+Every Android device has at least one user — the **main user** (user ID `0`). Additional users can include:
+
+- **Secondary users** — full Android accounts added in Settings → Users.
+- **Work profiles** — a sandboxed environment managed by an MDM policy (e.g., Android for Work), also known as Secure Folder on Samsung devices.
+- **Guest users** — a restricted temporary session.
+
+Each user is assigned a numeric ID. UAD discovers all users by running:
+
+```bash
+pm list users
+```
+
+A typical output looks like:
+
+```
+Users:
+	UserInfo{0:Owner:c13} running
+	UserInfo{10:Work profile:1030} running
+```
+
+UAD parses the `{ID}` prefix from each entry using the regular expression `\{([0-9]+)`.
+
+## The user picker
+
+The user picker appears in the control bar at the top of the **List** tab. It shows all detected users in the format `user <id>` (e.g., `user 0`, `user 10`). Selecting a user changes the package list to reflect the state of packages for that user only.
+
+## Protected users
+
+Some work profiles cannot be accessed by ADB even with USB Debugging enabled. UAD detects this by attempting `pm list packages --user <id>` for each user. If the command fails, the user is marked as **protected**.
+
+Protected users appear in the Settings tab in the multi-user mode description but are excluded from all package actions. You cannot modify packages for a protected user.
+
+<Warning>
+  If you select a work profile user in the package list, UAD will show a warning that ADB is not authorized to access that user. No actions can be applied to protected users.
+</Warning>
+
+## Multi-user mode
+
+Multi-user mode causes every package action to apply to **all non-protected users simultaneously**, rather than only the currently selected user.
+
+You can toggle multi-user mode in **Settings → Current device → Affect all the users of the device**.
+
+<Note>
+  Multi-user mode is enabled by default on devices running Android 5.1 or later (SDK version > 21). This default is set in the device configuration:
+
+  ```rust
+  multi_user_mode: get_android_sdk() > 21
+  ```
+</Note>
+
+When multi-user mode is active and you select a package in the confirmation modal, UAD shows a notice:
+
+> The action for the selected user will be applied to all other users.
+
+The modal also lets you choose which user's current state drives the action. For example, if user 0 has a package **Uninstalled** and user 10 has it **Disabled**, and you select user 0, UAD will uninstall the package on both users.
+
+### Behaviour without multi-user mode
+
+When multi-user mode is off, actions apply only to the user currently selected in the user picker. Each user's packages must be managed independently.
+
+## Per-device settings
+
+Multi-user mode is saved per device in `config.toml`. Switching to a different device in UAD loads that device's own setting. This means a phone with a work profile can have multi-user mode disabled while another phone has it enabled.
+
+## Requirements
+
+Multi-user features require **Android 5.1 or later** (SDK version 22+). On Android 4.4 (SDK 19/20), the multi-user toggle has no effect because the per-user ADB flags (`--user`) are not supported for all package manager commands on those older builds.
+
+## Working safely with work profiles
+
+<Warning>
+  Removing packages that a work profile depends on can break the work profile or prevent it from launching. Before removing packages while a work profile is present on the device, identify which packages the profile uses and exclude them from your selection.
+</Warning>
+
+<Steps>
+  <Step title="Disable multi-user mode when targeting a specific user">
+    If you only want to debloat the main user without affecting a work profile, turn off multi-user mode in Settings before selecting and applying packages.
+  </Step>
+
+  <Step title="Check for protected users">
+    In **Settings → Current device**, UAD lists any protected work profile user IDs next to the multi-user mode description. Make a note of these IDs.
+  </Step>
+
+  <Step title="Create a backup before making changes">
+    Before modifying any packages, use the Backup button in the Settings tab. If a removed package breaks the work profile, you can restore the backup to recover.
+  </Step>
+
+  <Step title="Verify the work profile after changes">
+    After applying package changes, open your work profile and confirm it launches and functions normally before disconnecting the device.
+  </Step>
+</Steps>

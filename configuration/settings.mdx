@@ -1,0 +1,124 @@
+---
+title: "Settings"
+description: "Configure UAD behavior, per-device options, and manage package state backups."
+---
+
+UAD stores all settings in a single TOML file that is read on startup and written immediately whenever you change a value in the Settings tab. Changes take effect right away — no restart required.
+
+## Config file location
+
+<Tabs>
+  <Tab title="Linux">
+    ```
+    ~/.config/uad/config.toml
+    ```
+  </Tab>
+  <Tab title="Windows">
+    ```
+    %APPDATA%\uad\config.toml
+    ```
+  </Tab>
+  <Tab title="macOS">
+    ```
+    ~/Library/Application Support/uad/config.toml
+    ```
+  </Tab>
+</Tabs>
+
+The path is resolved at runtime using the [`dirs`](https://docs.rs/dirs) crate, which follows each OS's standard convention for user configuration directories.
+
+## Config file structure
+
+```toml
+[general]
+theme = "Lupin"
+expert_mode = false
+
+[[devices]]
+device_id = "abc123def456"
+disable_mode = false
+multi_user_mode = true
+```
+
+The `[[devices]]` array is omitted entirely when no device-specific settings have been saved yet. Each connected device gets its own entry, keyed by ADB device ID.
+
+<Note>
+  If the config file is missing or contains invalid TOML, UAD automatically restores a default config and logs an error to the console.
+</Note>
+
+---
+
+## General settings
+
+These settings apply globally, regardless of which device is connected.
+
+| Setting | Type | Default | Description |
+|---|---|---|---|
+| `theme` | string | `"Lupin"` | UI color theme. One of `Lupin`, `Dark`, or `Light`. |
+| `expert_mode` | bool | `false` | Allows uninstalling packages marked as `unsafe`. |
+
+### Expert mode
+
+The **Expert Mode** checkbox is labeled _"Allow to uninstall packages marked as 'unsafe' (I KNOW WHAT I AM DOING)"_.
+
+<Warning>
+  Most packages tagged `unsafe` are known to bootloop the device if removed. Enable expert mode only if you are certain a package is safe to uninstall on your specific device and firmware version.
+</Warning>
+
+---
+
+## Device-specific settings
+
+These settings are saved per device using the ADB device ID as the key. They only apply to the currently connected device shown in the **Current device** banner.
+
+| Setting | Type | Default | Description |
+|---|---|---|---|
+| `multi_user_mode` | bool | `true` (SDK > 21) | Apply package operations to all users on the device, not just the selected user. |
+| `disable_mode` | bool | `false` | Clear and disable packages instead of uninstalling them. |
+
+### Multi-user mode
+
+When enabled, debloat actions affect every user account on the device simultaneously.
+
+<Note>
+  Multi-user mode defaults to `true` on devices running Android 5.1 (SDK 22) or later. On Android 5.0 (SDK 21) and earlier, per-user ADB flags are not fully supported, so the default is `false`.
+</Note>
+
+Protected work profile users are always excluded from multi-user operations. Their user IDs are listed in the UI next to the checkbox when a device is connected.
+
+### Disable mode
+
+When enabled, UAD runs `adb shell pm disable-user --user <id> <package>` and clears package data instead of fully uninstalling the package. This is useful when:
+
+- You want to preserve the ability to re-enable a package without a full reinstall.
+- The system refuses to uninstall a package but permits disabling it.
+
+<Note>
+  Disable mode requires Android 6.0 Marshmallow (SDK 23) or higher. On older devices the checkbox is rendered but marked **Unavailable**. Clicking it links to the FAQ entry explaining the limitation.
+</Note>
+
+---
+
+## Backup and restore
+
+The **Backup / Restore** section is device-specific and appears below the device settings when a device is connected.
+
+<Steps>
+  <Step title="Back up the current state">
+    Click **Backup** to save a JSON snapshot of every package's current state (installed, uninstalled, or disabled) for all users on the device. The file is written to the backup directory under a folder named after the device's ADB ID.
+  </Step>
+  <Step title="Open the backup directory">
+    Click **Open backup directory** to open the folder in your system file manager. Use this to inspect, copy, or delete backup files manually.
+  </Step>
+  <Step title="Restore a previous state">
+    Select a backup file from the dropdown, then click **Restore**. UAD compares the saved state against the current state and issues only the ADB commands needed to bring the device back to the snapshot — packages that are already in the correct state are skipped.
+
+    If the device is not connected or the state is already fully restored, a status message is shown instead of running any commands.
+  </Step>
+</Steps>
+
+<Warning>
+  Restoring a backup re-installs or re-enables packages based on the snapshot. Make sure the selected backup was created on the same device and firmware version, as package names can vary between vendors and Android versions.
+</Warning>
+
+Backup files are stored as JSON and are not included in `config.toml`. The `backup` field of a `DeviceSettings` entry is intentionally skipped during serialization (`#[serde(skip)]`).

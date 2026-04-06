@@ -1,0 +1,168 @@
+---
+title: "ADB command reference"
+description: "The ADB commands UAD runs under the hood, with explanations and manual usage instructions."
+---
+
+UAD drives the Android Debug Bridge (ADB) to communicate with your device. This page documents every ADB command UAD uses so you can understand what is happening, reproduce actions manually, or diagnose problems.
+
+## Basic ADB setup
+
+```bash
+adb devices          # List all connected devices and their serial numbers
+adb shell            # Open an interactive shell on the connected device
+```
+
+<Note>
+  All `pm` and `am` commands on this page are run inside `adb shell`. When running manually, prefix each command with `adb shell` — for example: `adb shell pm list packages -s -u`.
+</Note>
+
+## Package management commands
+
+UAD selects the correct command based on the device's Android SDK version. The `apply_pkg_state_commands` function in `src/core/sync.rs` contains the full dispatch logic.
+
+### Uninstalling (removing for current user)
+
+<Note>Requires Android 6.0 (SDK 23) or higher.</Note>
+
+```bash
+pm uninstall --user <user_id> <package>
+```
+
+Removes the package for the specified user. The APK remains on the system partition and can be restored. On Android versions below SDK 23, UAD falls back to `pm hide` or `pm block` (see below).
+
+### Hiding a package (Android 5.x Lollipop)
+
+<Note>Used on SDK 21–22 when uninstall mode is selected.</Note>
+
+```bash
+pm hide --user <user_id> <package>
+pm clear --user <user_id> <package>
+```
+
+Hides the package from the launcher and clears its data. Equivalent to uninstall on Lollipop devices.
+
+### Blocking a package (Android 4.4 KitKat)
+
+<Note>Used on SDK 19–20 when uninstall mode is selected.</Note>
+
+```bash
+pm block --user <user_id> <package>
+pm clear --user <user_id> <package>
+```
+
+Blocks the package and clears its data. This is the only non-root removal method available on KitKat.
+
+### Disabling a package
+
+<Note>Requires Android 6.0 (SDK 23) or higher. The Disable setting is unavailable in UAD on older devices.</Note>
+
+```bash
+pm disable-user --user <user_id> <package>
+am force-stop <package>
+pm clear --user <user_id> <package>
+```
+
+Disables the package, force-stops any running processes, and clears its data. The package remains installed and can be re-enabled at any time.
+
+### Restoring / reinstalling a package
+
+<Note>Requires Android 6.0 (SDK 23) or higher.</Note>
+
+```bash
+cmd package install-existing --user <user_id> <package>
+```
+
+Reinstalls a previously uninstalled package for the specified user from the system partition.
+
+### Restoring / unhiding (Android 5.x)
+
+<Note>Used on SDK 21–22 to restore a hidden package.</Note>
+
+```bash
+pm unhide --user <user_id> <package>
+```
+
+### Restoring / unblocking (Android 4.4)
+
+<Note>Used on SDK 19–20 to restore a blocked package.</Note>
+
+```bash
+pm unblock --user <user_id> <package>
+pm clear --user <user_id> <package>
+```
+
+### Enabling a package
+
+```bash
+pm enable --user <user_id> <package>
+```
+
+Re-enables a previously disabled package. Works on all Android versions supported by UAD.
+
+---
+
+## Listing packages
+
+These commands are used by UAD to build its package list when a device is connected.
+
+```bash
+# All system packages including previously uninstalled ones
+adb shell pm list packages -s -u
+
+# Enabled system packages only
+adb shell pm list packages -s -e
+
+# Disabled system packages only
+adb shell pm list packages -s -d
+
+# List all users on the device (including work profiles)
+adb shell pm list users
+```
+
+---
+
+## Device information
+
+UAD reads these properties to determine which commands to use and to populate the device header.
+
+```bash
+adb shell getprop ro.product.model      # Phone model name
+adb shell getprop ro.product.brand      # Phone manufacturer/brand
+adb shell getprop ro.build.version.sdk  # Android SDK integer (e.g. 33)
+```
+
+---
+
+## Android SDK version reference
+
+UAD uses the SDK integer to select the correct ADB commands for a given device. Use `getprop ro.build.version.sdk` to find your device's SDK level.
+
+| SDK level | Android version |
+| --- | --- |
+| 19–20 | 4.4 KitKat |
+| 21–22 | 5.x Lollipop |
+| 23 | 6.0 Marshmallow |
+| 24–25 | 7.x Nougat |
+| 26–27 | 8.x Oreo |
+| 28 | 9 Pie |
+| 29 | 10 |
+| 30 | 11 |
+| 31–32 | 12 / 12L |
+| 33 | 13 |
+| 34 | 14 |
+
+<Note>
+  Disable mode is only available on SDK 23 (Android 6.0 Marshmallow) and above. On older devices, UAD uses `pm hide` (SDK 21–22) or `pm block` (SDK 19–20) as a fallback when performing an "uninstall" action.
+</Note>
+
+---
+
+## Multi-user and work profile notes
+
+When multi-user mode is enabled in UAD, each command targets a specific user ID via the `--user <id>` flag. User `0` is always the primary owner. Work profiles appear as additional users (typically user `10` or `11`).
+
+<Note>
+  UAD automatically omits the `--user` flag on devices running Android older than SDK 21, as multi-user support was not fully available.
+</Note>
+
+Protected work profiles (managed by corporate MDM) will return an error when UAD attempts to list or modify packages — this is an Android security restriction, not a UAD bug.

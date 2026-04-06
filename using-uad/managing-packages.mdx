@@ -1,0 +1,165 @@
+---
+title: "Managing packages"
+description: "Browse, filter, and uninstall or disable system packages on your connected device."
+---
+
+The **List** tab is the main workspace in UAD. It shows every system package detected on your device, lets you filter and search them, and applies uninstall or disable actions via ADB.
+
+## Loading the package list
+
+When UAD starts (or when you switch to a device), it goes through three loading stages displayed in the centre of the screen:
+
+1. **Downloading latest UAD lists from GitHub** — UAD fetches the most up-to-date `uad_lists.json` from the project's main branch and caches it locally. If you have no internet connection, click **No internet?** to skip to the cached or bundled version.
+2. **Finding connected devices** — UAD polls `adb devices` every 500 ms for up to 60 seconds.
+3. **Pulling packages from the device** — UAD queries the device for all installed system packages per user.
+
+The status shown next to the list label indicates the state of the remote list:
+
+| Status | Meaning |
+|---|---|
+| `Checking updates...` | Download in progress |
+| `Done (last was X ago)` | Successfully downloaded; shows time since last update |
+| `Failed to check update!` | Remote fetch failed; bundled list is in use |
+
+<Note>
+  Because the package list is fetched from GitHub on every launch, you always get the latest descriptions and recommendations without needing to update UAD itself.
+</Note>
+
+## Filtering packages
+
+The control bar above the package list contains four filter controls.
+
+### By list (source category)
+
+| Value | Packages included |
+|---|---|
+| All lists | Everything |
+| aosp | Generic Android Open Source Project packages |
+| carrier | Packages added by your mobile carrier |
+| google | Google apps and services |
+| misc | Qualcomm, MediaTek, and other miscellaneous packages |
+| oem | Manufacturer-specific packages (Samsung, Xiaomi, etc.) |
+| pending | Packages pending review and categorisation |
+| unlisted | Packages found on the device that are not in the UAD database |
+
+### By package state
+
+| Value | Packages shown |
+|---|---|
+| All packages | Every package regardless of state |
+| Enabled | Currently active and installed |
+| Uninstalled | Removed for the selected user but still present in the system image |
+| Disabled | Installed but frozen; all app data cleared |
+
+### By removal rating
+
+| Rating | Meaning |
+|---|---|
+| All | Show every rating |
+| Recommended | Safe to remove for virtually all users |
+| Advanced | Safe for most users; minor functionality may be affected |
+| Expert | Removing may break specific use cases; know what you're doing |
+| Unsafe | Known to cause bootloops or critical failures on some devices |
+| Unlisted | Not yet rated in the UAD database |
+
+<Warning>
+  Packages rated **Unsafe** are hidden unless you enable Expert Mode in the Settings tab. Many unsafe packages are known to bootloop the device if removed.
+</Warning>
+
+### Search
+
+Type in the search box to filter by package name. The filter matches against the package identifier (e.g., `com.samsung.android.app.notes`). The list updates as you type.
+
+## Reading the package list
+
+Each row in the list shows:
+
+- **Package name** — the Android package identifier
+- **List category** — which source list the package belongs to
+- **Removal rating** — how safe it is to remove
+- **Short description** — a brief summary from the UAD database
+
+Click any row to expand its full description in the panel at the bottom of the screen. This includes what the package does, what breaks if you remove it, and any dependencies or notes.
+
+## Selecting packages
+
+- **Individual selection** — check the checkbox on the left of any package row to add it to your selection.
+- **Select all** — click **Select all** to check every package currently visible (i.e., matching the active filters).
+- **Unselect all** — click **Unselect all** to clear the current selection.
+
+The **Review selection (N)** button in the bottom-right corner becomes active once at least one package is selected.
+
+<Note>
+  Packages rated **Unsafe** cannot be selected unless Expert Mode is enabled in Settings.
+</Note>
+
+## Applying actions
+
+Click **Review selection (N)** to open the confirmation modal. The modal shows a breakdown of how many packages will be removed or restored per removal category. Click **Apply** to proceed.
+
+You can also act on a single package immediately by clicking the action button on the right side of its row.
+
+UAD determines which action to apply based on the current state of the package:
+
+| Current state | Action applied |
+|---|---|
+| Enabled | Uninstall (or Disable, if Disable Mode is on) |
+| Uninstalled | Restore (reinstall) |
+| Disabled | Enable |
+
+### Uninstall
+
+Removes the package for the selected user. The package remains in the system partition and can be restored later.
+
+```bash
+pm uninstall --user <user_id> <package_name>
+```
+
+On Android 5.x (SDK 21/22), UAD uses `pm hide` followed by `pm clear`.  
+On Android 4.4 (SDK 19/20), UAD uses `pm block` followed by `pm clear`.
+
+### Disable (Disable Mode)
+
+Disables the package and wipes its data. This is an alternative to uninstalling — the package stays technically installed but is frozen and cannot run. Enable Disable Mode in the Settings tab. Requires Android 6.0 (SDK 23) or higher.
+
+```bash
+pm disable-user --user <user_id> <package_name>
+am force-stop --user <user_id> <package_name>
+pm clear --user <user_id> <package_name>
+```
+
+### Restore / Enable
+
+Re-installs a previously uninstalled package:
+
+```bash
+# Android 6.0+ (SDK >= 23)
+cmd package install-existing --user <user_id> <package_name>
+
+# Android 5.x (SDK 21/22)
+pm unhide --user <user_id> <package_name>
+```
+
+Re-enables a previously disabled package:
+
+```bash
+pm enable --user <user_id> <package_name>
+```
+
+## Expert Mode
+
+Enable **Expert Mode** in the Settings tab to allow selecting packages with the **Unsafe** removal rating. The checkbox label reads:
+
+> Allow to uninstall packages marked as "unsafe" (I KNOW WHAT I AM DOING)
+
+<Warning>
+  Most unsafe packages are known to bootloop the device if removed. Only use Expert Mode if you are certain about what a package does.
+</Warning>
+
+## Action logging
+
+Every ADB command executed by UAD is written to a log file. The log includes the removal category, the exact command, and the output returned by ADB. This gives you a full audit trail of every change made to the device.
+
+<Tip>
+  You can find the log file path from the **About** tab in UAD. If something goes wrong after a debloat session, the log tells you exactly which packages were changed.
+</Tip>

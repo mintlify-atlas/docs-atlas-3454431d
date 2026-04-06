@@ -1,0 +1,61 @@
+---
+title: "Carrier debloat lists"
+description: "Which mobile carriers have curated package lists in UAD, and how to identify and remove carrier bloatware from your device."
+---
+
+Mobile carriers often pre-install their own apps on devices sold through their networks. These typically include carrier-branded stores, visual voicemail clients, customer service portals, hotspot management tools, and promotional apps. UAD includes curated lists for carriers in several countries to help identify these packages.
+
+Carrier packages are categorised under the **Carrier** list. Use the **List** dropdown in the UAD toolbar and select **carrier** to filter the view to carrier packages only.
+
+## Current carrier coverage
+
+UAD currently includes carrier package lists for the following countries and networks:
+
+| Country | Carriers                          |
+| ------- | --------------------------------- |
+| France  | Orange, SFR, Free, Bouygues       |
+| USA     | T-Mobile, Verizon, Sprint, AT&T   |
+| Germany | Telekom                           |
+| UK      | EE                                |
+
+<Note>
+  Coverage is limited to devices sold through these specific carriers. If you
+  purchased your phone unlocked or directly from the manufacturer, carrier
+  packages may not be present on your device at all.
+</Note>
+
+## Are carrier packages safe to remove?
+
+Carrier packages are generally safe to remove if you are not actively using the services they provide. Unlike system-level OEM packages, most carrier apps are optional add-ons rather than core Android components.
+
+Common carrier packages that are almost always safe to remove:
+
+- Carrier app stores and portals
+- Visual voicemail clients (if you use a third-party alternative or do not use voicemail)
+- Carrier-branded hotspot or tethering apps (standard Android tethering still works without them)
+- Promotional apps, games, and streaming service trials
+
+Use caution with:
+
+- Carrier configuration packages — these may affect VoLTE (Voice over LTE), Wi-Fi calling, or APN settings on some devices
+- Packages with explicit warnings in their UAD descriptions
+
+As always, read the UAD description for each package before removing it.
+
+## Regional variation
+
+Even within the same carrier brand, pre-installed packages can differ between countries and between device models. A package present on a US T-Mobile device may not exist on a T-Mobile Germany device, and vice versa. The UAD database documents packages by carrier network, but you should always verify against what is actually installed on your specific device.
+
+<Note>
+  If you switch carriers or use an unlocked phone with a different SIM, carrier
+  packages from your original carrier may still be present and can be removed
+  safely.
+</Note>
+
+## Carriers not yet covered
+
+If your carrier is not listed above, carrier packages from that network will appear in the **Unlisted** category in UAD. They will be visible on your device but will have no description or safety rating.
+
+If you have identified carrier packages from an unsupported network and can document what they do, contributing them to the database helps every user on that carrier.
+
+See the [contributing guide](https://github.com/0x192/universal-android-debloater/wiki) for instructions on submitting new carrier package entries, including how to research packages and assign an appropriate removal rating.

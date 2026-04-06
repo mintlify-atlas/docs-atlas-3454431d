@@ -1,0 +1,95 @@
+---
+title: "Introduction"
+description: "Universal Android Debloater lets you safely remove pre-installed bloatware from your Android device without root, improving privacy, security, and battery life."
+---
+
+Universal Android Debloater (UAD) is a cross-platform desktop application written in Rust that connects to your Android device over USB and lets you uninstall or disable pre-installed system apps — no root required.
+
+Android devices ship with dozens of pre-installed apps from manufacturers, carriers, and platform vendors. Many of these apps run in the background, collect data, consume battery, and cannot be removed through normal Android settings. UAD gives you control over these packages through a guided graphical interface backed by a community-maintained database of known bloatware.
+
+## What debloating means
+
+Debloating refers to the process of removing or disabling pre-installed system apps that the device manufacturer, mobile carrier, or platform vendor has bundled onto the device. These apps are sometimes called bloatware. They range from harmless extras (stock ringtone editors, demo apps) to privacy-relevant services (OEM telemetry, carrier analytics, third-party ad SDKs) that run without your consent.
+
+Because these are system packages, the standard Android app management tools do not allow uninstalling them. UAD works around this restriction using ADB, which exposes privileged package management commands over USB.
+
+## Key benefits
+
+**Privacy.** Many pre-installed apps send telemetry, usage data, or advertising identifiers to OEM or carrier servers. Removing or disabling them reduces the data leaving your device.
+
+**Security.** Every installed app is a potential attack surface. Removing apps you do not use reduces the number of entry points available to malicious actors or vulnerabilities in third-party code.
+
+**Battery life.** Background services consume CPU cycles and wake locks. Disabling persistent OEM and carrier services can meaningfully extend standby time, particularly on older hardware.
+
+## What UAD can and cannot do
+
+<CardGroup cols={2}>
+  <Card title="Can do" icon="circle-check">
+    Uninstall or disable system packages per user account without root access.
+  </Card>
+  <Card title="Can do" icon="circle-check">
+    Restore any previously removed package — no changes are permanent.
+  </Card>
+  <Card title="Can do" icon="circle-check">
+    Manage packages across multiple connected devices simultaneously.
+  </Card>
+  <Card title="Can do" icon="circle-check">
+    Handle work profiles and secondary user accounts (Android 5.1+).
+  </Card>
+  <Card title="Cannot do" icon="circle-xmark">
+    Perform a true system-level uninstall without root. System packages are removed per-user only, meaning they still occupy space on the system partition.
+  </Card>
+  <Card title="Cannot do" icon="circle-xmark">
+    Brick your device. The worst outcome of removing an essential package is a boot loop, which Android recovers from automatically after a factory reset.
+  </Card>
+</CardGroup>
+
+<Warning>
+  The worst-case scenario is a boot loop caused by removing a package required during startup. After roughly five failed boot attempts, Android drops into recovery mode and you will need to perform a factory reset. **Always back up your data before debloating.**
+</Warning>
+
+## How it works
+
+UAD communicates with your device using Android Debug Bridge (ADB), the standard developer tool included in the Android platform tools package. When you select packages and apply an action, UAD issues Android Package Manager (`pm`) commands over the ADB shell connection.
+
+The specific command depends on your Android version:
+
+| Android version | Uninstall command | Restore command |
+| --- | --- | --- |
+| 6.0+ (API 23+) | `pm uninstall --user <id>` | `cmd package install-existing` |
+| 5.x Lollipop (API 21–22) | `pm hide` | `pm unhide` |
+| 4.4 KitKat (API 19–20) | `pm block` | `pm unblock` |
+
+Because these commands operate on a per-user basis, packages removed without root remain installed on the system partition but are no longer accessible or runnable for that user account. This is why they can always be restored.
+
+UAD also downloads its package list directly from the project's GitHub repository at launch, so the database of known packages and their safety ratings stays current without requiring a new application release.
+
+## Supported Android versions
+
+UAD supports Android 4.4 (KitKat) through the latest Android releases. Some features are version-dependent:
+
+- **Disable mode** (clear and disable rather than uninstall) requires Android 6.0+
+- **Multi-user support** works on Android 5.0+
+- **Per-user uninstall and restore** (`pm uninstall --user`) requires Android 6.0+
+
+Older devices (pre-Android 6.0) fall back to the appropriate `pm block` or `pm hide` commands automatically — UAD detects the Android SDK version at connection time and selects the correct commands.
+
+## Package lists
+
+UAD ships with a community-maintained JSON database of packages organised into lists:
+
+| List | Contents |
+| --- | --- |
+| **AOSP** | Stock Android packages included in the Android Open Source Project |
+| **Google** | Google apps and services (GMS) bundled on certified Android devices |
+| **OEM** | Manufacturer-specific apps from Samsung, Xiaomi, OnePlus, Sony, and others |
+| **Carrier** | Mobile carrier apps from T-Mobile, Verizon, Orange, EE, and others |
+| **Misc** | Qualcomm, MediaTek, and other chipset or platform-level packages |
+
+Each package entry carries a removal recommendation rating — **Recommended**, **Advanced**, **Expert**, or **Unsafe** — based on community testing across device models.
+
+## Next steps
+
+<Card title="Installation" icon="download" href="/installation">
+  Install ADB and download the UAD binary for your operating system.
+</Card>

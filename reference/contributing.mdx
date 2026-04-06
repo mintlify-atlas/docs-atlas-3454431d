@@ -1,0 +1,171 @@
+---
+title: "Contributing"
+description: "How to contribute packages, bug reports, code, and translations to Universal Android Debloater."
+---
+
+UAD is a community-driven project. The debloat lists grow and improve because users across hundreds of different Android devices test packages and report results. Every contribution — no matter how small — makes the tool more useful for everyone.
+
+<CardGroup cols={2}>
+  <Card title="GitHub repository" icon="github" href="https://github.com/0x192/universal-android-debloater">
+    Source code, issues, and pull requests.
+  </Card>
+  <Card title="GitHub wiki" icon="book" href="https://github.com/0x192/universal-android-debloater/wiki">
+    Extended documentation, ADB reference, and FAQ.
+  </Card>
+</CardGroup>
+
+---
+
+## Types of contributions
+
+<AccordionGroup>
+  <Accordion title="Adding or updating packages (most impactful)">
+    The package database (`resources/assets/uad_lists.json`) is the core of UAD. Adding newly discovered bloatware, correcting inaccurate removal recommendations, and improving package descriptions directly helps every user who debloats that device.
+
+    **You do not need to write any Rust code to contribute packages.** Editing a JSON file and opening a pull request is all that is required.
+
+    See [How to add a package](#how-to-add-a-package) below for the exact format and steps.
+  </Accordion>
+
+  <Accordion title="Reporting debloat issues">
+    If removing or disabling a package broke something on your device, please report it. Accurate feedback is what keeps the removal recommendations trustworthy.
+
+    Open a [GitHub issue](https://github.com/0x192/universal-android-debloater/issues) and include:
+
+    - Your device model and Android version
+    - The package name(s) you removed
+    - What broke after removal
+    - Whether restoring the package fixed the issue
+
+    This information is used to change a package's recommendation level (e.g., from `Recommended` to `Expert`) or to add a device-specific warning to its description.
+  </Accordion>
+
+  <Accordion title="Code contributions">
+    UAD is written in Rust using the [Iced](https://github.com/iced-rs/iced) GUI framework. Code contributions are welcome for:
+
+    - Bug fixes
+    - New features or UI improvements
+    - Performance improvements
+    - Test coverage
+
+    Before opening a pull request for a significant change, consider opening an issue first to discuss the approach. This avoids duplicated effort and ensures the change aligns with the project's direction.
+  </Accordion>
+
+  <Accordion title="Translations">
+    If UAD adds internationalization support, translating the UI strings is a valuable contribution that makes the tool accessible to non-English speakers. Check the [GitHub wiki](https://github.com/0x192/universal-android-debloater/wiki) for the current status of translation support.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## How to add a package
+
+<Steps>
+  <Step title="Verify the package on your device">
+    Before submitting, confirm that you have removed or disabled the package on your own device and observed the result. Document what the package does, which features (if any) were affected, and whether removal was safe.
+
+    ```bash
+    # Find the package on your device
+    adb shell pm list packages -s | grep <keyword>
+
+    # Get more detail about a specific package
+    adb shell dumpsys package <package.name> | grep -E "versionName|label"
+    ```
+  </Step>
+
+  <Step title="Edit uad_lists.json">
+    Open `resources/assets/uad_lists.json` in the repository. Add a new entry using the following JSON format:
+
+    ```json
+    {
+      "id": "com.example.package",
+      "list": "Oem",
+      "description": "What this package does and why it is safe or unsafe to remove. Link to the Play Store page if one exists.",
+      "removal": "Recommended",
+      "dependencies": [],
+      "neededBy": [],
+      "labels": []
+    }
+    ```
+
+    **Field reference:**
+
+    | Field | Type | Description |
+    | --- | --- | --- |
+    | `id` | string | The full Android package name (e.g., `com.samsung.android.app.tips`). |
+    | `list` | string | Which debloat list this package belongs to. See valid values below. |
+    | `description` | string | A clear explanation of what the package does and the consequence of removing it. |
+    | `removal` | string | Recommended removal level. See valid values below. |
+    | `dependencies` | array | Package names that this package depends on. Leave empty if unknown. |
+    | `neededBy` | array | Package names that depend on this package. Leave empty if unknown. |
+    | `labels` | array | Optional tags for filtering. Leave empty if not applicable. |
+
+    **Valid `list` values:**
+
+    | Value | Use for |
+    | --- | --- |
+    | `Aosp` | Stock Android packages (present on all Android devices) |
+    | `Carrier` | Carrier/ISP bloatware |
+    | `Google` | Google apps and services |
+    | `Misc` | Qualcomm, MediaTek, or other chipset/vendor apps |
+    | `Oem` | Manufacturer-specific apps (Samsung, Xiaomi, etc.) |
+    | `Pending` | Packages not yet fully researched — needs more testing |
+    | `Unlisted` | Packages that should be listed but not recommended for removal |
+
+    **Valid `removal` values:**
+
+    | Value | Meaning |
+    | --- | --- |
+    | `Recommended` | Safe to remove for most users |
+    | `Advanced` | Removing causes loss of some features |
+    | `Expert` | Significant system impact; may break things on some devices |
+    | `Unsafe` | Known to cause boot loops or break critical features |
+    | `Unlisted` | Listed for visibility only; not recommended for removal |
+  </Step>
+
+  <Step title="Open a pull request or issue">
+    If you are comfortable with Git, fork the repository, commit your changes to `uad_lists.json`, and open a pull request.
+
+    If you prefer not to use Git directly, open a [GitHub issue](https://github.com/0x192/universal-android-debloater/issues) using the **"Add new package(s)"** template and fill in the package details there. A maintainer will add it to the list.
+  </Step>
+</Steps>
+
+<Tip>
+  When writing descriptions, be specific about which features are affected and on which devices or Android versions. Vague descriptions like "bloatware" are less useful than "Samsung Daily feed widget. Safe to remove; disabling it removes the Bixby button's default behavior on Galaxy S series."
+</Tip>
+
+---
+
+## How to report a bug
+
+Use the [GitHub issue tracker](https://github.com/0x192/universal-android-debloater/issues) and select the **Bug report** template. Include the following information to help maintainers reproduce and fix the issue quickly:
+
+<Steps>
+  <Step title="Describe the bug">
+    Provide a clear, concise description of what went wrong and what you expected to happen instead.
+  </Step>
+  <Step title="List your environment details">
+    - UAD version (visible in the About panel)
+    - Your operating system and version
+    - Your device model and brand
+    - Android version and SDK level (`adb shell getprop ro.build.version.sdk`)
+  </Step>
+  <Step title="Describe the steps to reproduce">
+    List the exact steps that lead to the bug so maintainers can reproduce it. For example: "1. Connect device. 2. Filter by Samsung list. 3. Select com.example.app. 4. Click Uninstall. 5. Error dialog appears."
+  </Step>
+  <Step title="Attach the UAD log file">
+    Upload the log file from the relevant session. Log files are in:
+
+    | OS | Path |
+    | --- | --- |
+    | Linux | `~/.cache/uad/` |
+    | Windows | `%LOCALAPPDATA%\uad\` |
+    | macOS | `~/Library/Caches/uad/` |
+
+    The log file contains the full ADB command output and any errors UAD encountered.
+  </Step>
+</Steps>
+
+<Note>
+  If you have a fix ready, you are welcome to include it in a pull request alongside the issue report. A reproducible bug report is still required even when a fix is provided.
+</Note>

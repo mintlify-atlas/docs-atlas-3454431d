@@ -1,0 +1,95 @@
+---
+title: "Themes"
+description: "UAD ships with three built-in color themes: Lupin, Dark, and Light."
+---
+
+UAD includes three built-in themes that control every color in the interface — backgrounds, text, accents, checkboxes, buttons, and error states. The active theme is applied immediately when selected and persisted to the config file.
+
+## Changing the theme
+
+<Steps>
+  <Step title="Open the Settings tab">
+    Click the **Settings** tab in the top navigation bar.
+  </Step>
+  <Step title="Select a theme">
+    Under the **Theme** section at the top of the settings panel, click the radio button next to the theme you want.
+  </Step>
+</Steps>
+
+The selection is saved instantly to `config.toml` under `[general] theme`:
+
+```toml
+[general]
+theme = "Lupin"
+```
+
+Valid values are `"Lupin"`, `"Dark"`, and `"Light"`.
+
+---
+
+## Available themes
+
+### Lupin (default)
+
+A dark purple theme inspired by the Dracula color palette. This is the default theme used when no config file exists.
+
+| Role | Color | Hex |
+|---|---|---|
+| Background | Dark charcoal purple | `#282a36` |
+| Foreground / surfaces | Slightly lighter purple-grey | `#353746` |
+| Primary accent (bright) | Bright lavender | `#bd94f9` |
+| Secondary accent (bright) | Vivid green | `#49eb7a` |
+| Error | Hot pink-red | `#E63E6D` |
+| Primary accent (normal) | Muted plum | `#58406F` |
+| Secondary accent (normal) | Muted green | `#386e50` |
+
+---
+
+### Dark
+
+A minimal dark theme with near-black backgrounds and a purple accent.
+
+| Role | Color | Hex |
+|---|---|---|
+| Background | Near-black | `#111111` |
+| Foreground / surfaces | Dark grey | `#1C1C1C` |
+| Primary accent (bright) | Soft violet | `#BA84FC` |
+| Secondary accent (bright) | Vivid green | `#49eb7a` |
+| Error | Deep crimson | `#C13047` |
+| Primary accent (normal) | Dark plum | `#5E4266` |
+| Secondary accent (normal) | Dark green | `#386e50` |
+
+---
+
+### Light
+
+A clean light theme with cool grey backgrounds and a deep purple accent.
+
+| Role | Color | Hex |
+|---|---|---|
+| Background | Light grey | `#EEEEEE` |
+| Foreground / surfaces | Slightly darker grey | `#E0E0E0` |
+| Primary accent (bright) | Deep purple | `#673AB7` |
+| Secondary accent (bright) | Teal | `#3797A4` |
+| Error | Deep crimson | `#C13047` |
+| Primary accent (normal) | Very dark brown | `#230F08` |
+| Secondary accent (normal) | Golden yellow | `#F9D659` |
+
+<Note>
+  All text and interactive element contrast is derived from the same palette, so switching themes also affects checkbox styles, button hover states, and warning/commentary text colors throughout the app.
+</Note>
+
+---
+
+## Color palette structure
+
+Each theme defines two layers of colors in source code:
+
+| Layer | Purpose |
+|---|---|
+| `base.background` | Main window / panel backgrounds |
+| `base.foreground` | Cards, frames, and surface containers |
+| `normal.*` | Muted variants used for borders and inactive states |
+| `bright.*` | Vivid variants used for active elements, labels, and icons |
+
+The `error` color in the `bright` layer is used for danger text (such as warnings about unsafe packages) and destructive action feedback. The `error` color in the `normal` layer is used for less prominent error indicators.

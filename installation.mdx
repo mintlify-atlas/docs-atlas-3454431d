@@ -1,0 +1,140 @@
+---
+title: "Installation"
+description: "Install ADB and download the UAD binary for Windows, macOS, or Linux."
+---
+
+UAD requires two things: Android platform tools (which provide ADB) and the UAD binary itself. Follow the steps below for your operating system.
+
+<Steps>
+  <Step title="Install ADB">
+    ADB (Android Debug Bridge) is included in the Android platform tools package maintained by Google. Install it using your system's package manager or download it directly.
+
+    <Tabs>
+      <Tab title="Linux">
+        Install the Android platform tools package for your distribution:
+
+        <Tabs>
+          <Tab title="Debian / Ubuntu">
+            ```bash
+            sudo apt install android-sdk-platform-tools
+            ```
+          </Tab>
+          <Tab title="Arch Linux">
+            ```bash
+            sudo pacman -S android-tools
+            ```
+          </Tab>
+          <Tab title="Red Hat / Fedora">
+            ```bash
+            sudo yum install android-tools
+            ```
+          </Tab>
+          <Tab title="openSUSE">
+            ```bash
+            sudo zypper install android-tools
+            ```
+          </Tab>
+        </Tabs>
+
+        After installation, verify ADB is available:
+
+        ```bash
+        adb version
+        ```
+      </Tab>
+      <Tab title="macOS">
+        Install [Homebrew](https://brew.sh) if you do not already have it, then install the Android platform tools:
+
+        ```bash
+        brew install android-platform-tools
+        ```
+
+        After installation, verify ADB is available:
+
+        ```bash
+        adb version
+        ```
+      </Tab>
+      <Tab title="Windows">
+        1. Download the [Android platform tools ZIP](https://dl.google.com/android/repository/platform-tools-latest-windows.zip) from Google and extract it to a permanent location (for example, `C:\platform-tools`).
+
+        2. Add the extracted folder to your `PATH` environment variable so that `adb` is accessible from any directory. See [this guide](https://www.architectryan.com/2018/03/17/add-to-the-path-on-windows-10/) for step-by-step instructions.
+
+           Alternatively, you can skip adding ADB to `PATH` and launch UAD from the same directory as the extracted platform tools instead.
+
+        3. Install the [OEM USB driver](https://developer.android.com/studio/run/oem-usb#Drivers) for your specific device. Most manufacturers provide their own driver installer.
+
+        4. Open a Command Prompt and verify ADB is detected:
+
+           ```bash
+           adb version
+           ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Download UAD">
+    Download the latest UAD binary for your operating system from the [GitHub releases page](https://github.com/0x192/universal-android-debloater/releases).
+
+    <Tabs>
+      <Tab title="Linux">
+        Download the Linux tarball (for example, `universal-android-debloater-linux.tar.gz`) and extract it:
+
+        ```bash
+        tar -xzf universal-android-debloater-linux.tar.gz
+        ```
+
+        Make the binary executable if needed:
+
+        ```bash
+        chmod +x uad_gui
+        ```
+      </Tab>
+      <Tab title="macOS">
+        Download the macOS tarball and extract it:
+
+        ```bash
+        tar -xzf universal-android-debloater-macos.tar.gz
+        ```
+
+        macOS releases are distributed as tarballs so you do not need to manually set the executable permission.
+      </Tab>
+      <Tab title="Windows">
+        Download the Windows executable (`.exe`) and place it in a convenient location.
+
+        <Note>
+          If you did not add ADB to your `PATH`, place the UAD executable in the same directory as your extracted platform tools folder so that it can find `adb.exe` at runtime.
+        </Note>
+      </Tab>
+    </Tabs>
+
+    ### Choosing a renderer
+
+    The default UAD binary uses a **Vulkan** backend via [wgpu](https://wgpu.rs/). If the application fails to launch or displays graphical issues on your system, download the `opengl` variant instead, which uses an OpenGL backend as a fallback.
+
+    | Binary | Backend | When to use |
+    | --- | --- | --- |
+    | Default | Vulkan (wgpu) | Most systems — try this first |
+    | `opengl` | OpenGL (glow) | Older GPUs or systems without Vulkan support |
+  </Step>
+
+  <Step title="Run UAD">
+    Launch the UAD binary. On first launch, UAD will:
+
+    1. Check for an updated version of itself.
+    2. Download the latest package list from GitHub.
+    3. Attempt to detect any ADB-connected devices.
+
+    <Tip>
+      UAD retries the device detection step every 500 ms for up to one minute. You can connect your phone after launching UAD and it will be picked up automatically.
+    </Tip>
+
+    If UAD cannot find ADB, it will display an error message at startup. Make sure `adb` is on your `PATH` (or that UAD is in the same directory as the platform tools on Windows) and try again.
+  </Step>
+</Steps>
+
+## Next steps
+
+<Card title="Quick Start" icon="rocket" href="/quickstart">
+  Connect your device and start removing bloatware in under five minutes.
+</Card>

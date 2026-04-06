@@ -1,0 +1,111 @@
+---
+title: "Backup and restore"
+description: "Save the current package state of your device and restore it at any time."
+---
+
+UAD can snapshot the state of every system package on your device — whether each package is enabled, disabled, or uninstalled — and write that snapshot to a JSON file. You can restore from that snapshot at any time, which is especially useful after an OEM software update reinstalls packages you had previously removed.
+
+<Warning>
+  Always create a backup before making large changes to your package list. If a debloat session causes unexpected problems, restoring the backup brings the device back to the known-good state.
+</Warning>
+
+## Creating a backup
+
+<Steps>
+  <Step title="Open the Settings tab">
+    Click the **Settings** icon in the UAD navigation bar to open device and general settings.
+  </Step>
+
+  <Step title="Confirm the correct device is selected">
+    The "Current device" section at the top of the Settings tab shows the model and ADB serial ID of the active device. Make sure this is the device you want to back up.
+  </Step>
+
+  <Step title="Click Backup">
+    In the **Backup / Restore** section, click the **Backup** button. UAD iterates over all detected users and records the current state of every system package for each one.
+
+    When the backup completes, the new filename appears in the backup dropdown.
+  </Step>
+</Steps>
+
+<Note>
+  Backups capture the state of all system packages for all users simultaneously. You do not need to create separate backups for each user.
+</Note>
+
+## Where backups are stored
+
+Backup files are written to:
+
+```
+<cache_dir>/backups/<device_adb_id>/YYYY-MM-DD_HH-MM-SS.json
+```
+
+The `<cache_dir>` follows OS-specific standards (e.g., `~/.cache/uad/` on Linux, `~/Library/Caches/uad/` on macOS, `%LOCALAPPDATA%\uad\` on Windows). Each device gets its own subdirectory named by its ADB serial ID. Multiple backups per device are supported and listed in chronological order in the dropdown.
+
+To open the backup directory in your file manager, click **Open backup directory** in the Backup / Restore section.
+
+## Backup file format
+
+Each backup is a JSON file with the following structure:
+
+```json
+{
+  "device_id": "R5CT103ABCD",
+  "users": [
+    {
+      "id": 0,
+      "packages": [
+        { "name": "com.samsung.android.app.notes", "state": "Uninstalled" },
+        { "name": "com.samsung.android.bixby.agent", "state": "Disabled" },
+        { "name": "com.android.calculator2", "state": "Enabled" }
+      ]
+    },
+    {
+      "id": 10,
+      "packages": [
+        { "name": "com.samsung.android.app.notes", "state": "Enabled" }
+      ]
+    }
+  ]
+}
+```
+
+The top-level fields map directly to the internal `PhoneBackup` structure:
+
+| Field | Type | Description |
+|---|---|---|
+| `device_id` | string | ADB serial ID of the device the backup was taken from |
+| `users` | array | One entry per user on the device |
+| `users[].id` | number | Android user ID (0 = main user) |
+| `users[].packages` | array | All system packages for this user |
+| `packages[].name` | string | Package identifier (e.g., `com.android.chrome`) |
+| `packages[].state` | string | `"Enabled"`, `"Disabled"`, or `"Uninstalled"` |
+
+## Restoring a backup
+
+<Steps>
+  <Step title="Open the Settings tab">
+    Navigate to **Settings** in UAD.
+  </Step>
+
+  <Step title="Select a backup">
+    Use the dropdown in the **Backup / Restore** section to choose the backup file you want to restore. The dropdown lists all backups for the currently connected device, sorted by creation time.
+  </Step>
+
+  <Step title="Click Restore">
+    Click the **Restore** button. UAD reads the backup file, compares each package's saved state against its current state on the device, and issues only the ADB commands needed to bring divergent packages back to their saved state. Packages whose state already matches the backup are left untouched.
+
+    The UI shows the name of each package as it is restored. Progress is visible in the loading state message.
+  </Step>
+</Steps>
+
+<Note>
+  If the device state already matches the backup exactly, UAD shows "Device state is already restored" and makes no changes.
+</Note>
+
+## Important considerations
+
+**Backups are device-specific.** A backup taken from one device (identified by its ADB serial ID) cannot be applied to a different device. If you try to restore a mismatched backup, UAD will return an error when it encounters a user ID or package that does not exist on the connected device.
+
+**OEM software updates may reinstall packages.** After your phone receives a firmware update, some packages you had previously uninstalled may be reinstalled by the system. Run UAD again after any update and restore your backup to re-apply your selections.
+
+**Restore respects the current device state.** UAD only runs commands for packages that differ from the backup. If a package that was `Uninstalled` in the backup is now `Enabled`, UAD will uninstall it. If the states already match, the package is skipped.

@@ -1,0 +1,84 @@
+{
+  "projectType": "general",
+  "projectName": "Universal Android Debloater",
+  "projectDescription": "A cross-platform GUI tool written in Rust that uses ADB to remove bloatware from non-rooted Android devices, improving privacy, security, and battery life.",
+  "theme": "almond",
+  "primaryColor": "#fb6c24",
+  "lightColor": "#fba224",
+  "darkColor": "#2f2e6d",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Using UAD",
+            "pages": [
+              "using-uad/connecting-device",
+              "using-uad/managing-packages",
+              "using-uad/backup-restore",
+              "using-uad/multi-user"
+            ]
+          },
+          {
+            "group": "Package Lists",
+            "pages": [
+              "package-lists/overview",
+              "package-lists/removal-recommendations",
+              "package-lists/manufacturers",
+              "package-lists/carriers"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/themes"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/faq",
+              "reference/adb-commands",
+              "reference/troubleshooting",
+              "reference/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Uninstall or disable system packages without root via ADB",
+    "Cross-platform GUI for Windows, macOS, and Linux",
+    "Multi-device support for managing multiple phones simultaneously",
+    "Multi-user support including work profiles",
+    "Backup and restore device package state",
+    "Curated debloat lists for AOSP, Google, OEM manufacturers, and carriers",
+    "Package safety ratings (Recommended, Advanced, Expert, Unsafe)",
+    "Real-time filtering and search across installed packages",
+    "Self-updating application with automatic UAD list downloads",
+    "Complete action log for traceability"
+  ],
+  "publicApiSurface": [
+    "UadGui::start() — launches the GUI application",
+    "load_debloat_lists(remote: bool) — loads the package debloat database",
+    "perform_adb_commands(action, command_type) — executes ADB package manager commands",
+    "apply_pkg_state_commands(package, wanted_state, user, phone) — builds ADB command strings for state changes",
+    "get_devices_list() — discovers connected Android devices via ADB",
+    "backup_phone(users, device_id, packages) — saves current package state to JSON",
+    "restore_backup(device, packages, settings) — restores package state from backup",
+    "PackageState: All | Enabled | Uninstalled | Disabled",
+    "Removal: Recommended | Advanced | Expert | Unsafe | Unlisted",
+    "UadList: Aosp | Carrier | Google | Misc | Oem | Pending"
+  ]
+}

@@ -1,0 +1,156 @@
+---
+title: "Troubleshooting"
+description: "Solutions to common problems encountered when using Universal Android Debloater."
+---
+
+<AccordionGroup>
+  <Accordion title="UAD doesn't detect my device">
+    Work through the following checklist in order:
+
+    1. **Check your USB cable and port.** Try a different cable and a different USB port on your computer. Some cables are charge-only and do not carry data.
+    2. **Enable USB Debugging.** On the device, go to **Settings → About phone** and tap **Build number** seven times to unlock Developer Options. Then go to **Settings → Developer Options** and enable **USB Debugging**.
+    3. **Set USB mode to File Transfer (MTP).** After plugging in the cable, pull down the notification shade and change the USB connection mode from "Charging only" to **File Transfer** or **MTP**.
+    4. **Authorize the computer.** A dialog will appear on the phone's screen asking whether to trust the connected computer. Tap **Allow**.
+    5. **Verify ADB detects the device manually.** Open a terminal and run:
+       ```bash
+       adb devices
+       ```
+       The device should appear with the status `device`. If it shows `unauthorized`, re-check step 4.
+    6. **Install device-specific USB drivers (Windows only).** Many Android devices require OEM USB drivers. Download and install the correct driver for your device from the manufacturer's website. See the [Android documentation](https://developer.android.com/studio/run/oem-usb#Drivers) for a driver index.
+  </Accordion>
+
+  <Accordion title="UAD is stuck on 'Downloading UAD lists'">
+    UAD fetches the latest `uad_lists.json` from GitHub on launch. If it cannot reach GitHub, it will retry for up to one minute before falling back to the bundled list.
+
+    **What to try:**
+
+    - Check your internet connection.
+    - If you are behind a corporate firewall or proxy, UAD may be blocked. Configure your proxy settings or temporarily disable the firewall to allow the request.
+    - Wait for the timeout (~60 seconds). UAD will automatically fall back to the bundled debloat lists and continue loading.
+    - If the issue persists across multiple sessions, check whether GitHub is reachable from your network: `https://raw.githubusercontent.com/0x192/universal-android-debloater/main/resources/assets/uad_lists.json`
+
+    <Note>
+      The bundled lists are from the UAD release you downloaded. Using them is perfectly fine — you will just miss any package additions made to the list after your release date.
+    </Note>
+  </Accordion>
+
+  <Accordion title="The app doesn't launch (Windows)">
+    UAD defaults to a **Vulkan** rendering backend, which requires a GPU driver with Vulkan support. If the app fails to open or shows a blank/black window:
+
+    <Steps>
+      <Step title="Download the OpenGL build">
+        Go to the [UAD GitHub releases page](https://github.com/0x192/universal-android-debloater/releases) and download the release file that contains `opengl` in its filename (e.g., `uad_gui-windows-opengl.zip`).
+      </Step>
+      <Step title="Extract and run">
+        Extract the archive and run the executable. The OpenGL build uses a more widely compatible renderer and should work on older GPUs and virtual machines.
+      </Step>
+    </Steps>
+
+    <Tip>
+      If you are running UAD inside a virtual machine, the OpenGL build is almost always required since Vulkan passthrough is rarely configured by default.
+    </Tip>
+  </Accordion>
+
+  <Accordion title='"ADB was not found" error'>
+    UAD calls the `adb` binary on your system PATH. This error means `adb` is either not installed or not accessible.
+
+    **Fix options:**
+
+    - **Install Android Platform Tools** and add the directory to your system PATH:
+      - **Linux (Debian/Ubuntu):** `sudo apt install android-sdk-platform-tools`
+      - **Linux (Arch):** `sudo pacman -S android-tools`
+      - **macOS (Homebrew):** `brew install android-platform-tools`
+      - **Windows:** Download [platform-tools](https://dl.google.com/android/repository/platform-tools-latest-windows.zip), extract, and add the folder to your PATH environment variable.
+    - **Place UAD in the same directory as `adb`.** If you do not want to modify your PATH, copy or move the UAD executable into the folder where `adb.exe` lives and run it from there.
+
+    After installing, verify ADB is available:
+
+    ```bash
+    adb version
+    ```
+  </Accordion>
+
+  <Accordion title="Package action failed / error message displayed">
+    When an action fails, UAD displays an error and logs the full ADB output. Common causes:
+
+    - **The package does not support the requested action on your Android version.** For example, Disable mode requires SDK 23+. UAD will grey out unsupported actions in the UI, but edge cases exist.
+    - **The package is already in the requested state.** Some devices report an error when you try to disable an already-disabled package.
+    - **The package is protected.** Certain system packages (e.g., core telephony packages) are protected and cannot be modified even with ADB.
+    - **ADB connection dropped mid-action.** Check that the USB cable is still connected and re-try.
+
+    **To investigate:**
+
+    1. Check the log file for the full error message (see [log file locations](#log-file-locations) below).
+    2. Try running the corresponding ADB command manually from a terminal to see the raw output. See the [ADB command reference](/reference/adb-commands) for the exact commands UAD uses.
+  </Accordion>
+
+  <Accordion title="I accidentally removed an important package">
+    **If UAD is still functional:**
+
+    <Steps>
+      <Step title="Filter for removed packages">
+        In the UAD package list, open the state filter and select **Uninstalled** (or **Disabled** if you used disable mode).
+      </Step>
+      <Step title="Locate the package">
+        Find the package you want to restore. If you know the package name, use the search box.
+      </Step>
+      <Step title="Restore it">
+        Select the package and click **Restore**. UAD will run the appropriate ADB restore command for your device.
+      </Step>
+    </Steps>
+
+    **If the phone is in a boot loop:**
+
+    After approximately 5 consecutive failed boots, Android automatically enters **recovery mode**. From recovery mode, you must perform a **factory reset**. This will erase all user data on the device.
+
+    <Warning>
+      A factory reset is the last resort. This is why taking a full backup before debloating is essential — not just an UAD backup, but a full device backup.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Settings are not saved between sessions">
+    UAD stores its configuration in a `config.toml` file in the platform config directory. If settings are not persisting, the file may be corrupt or unwritable.
+
+    **Fix:**
+
+    1. Close UAD.
+    2. Locate and delete the `config.toml` file:
+       - **Linux:** `~/.config/uad/config.toml`
+       - **Windows:** `%APPDATA%\uad\config.toml`
+       - **macOS:** `~/Library/Application Support/uad/config.toml`
+    3. Restart UAD. It will regenerate a fresh default config file.
+
+    <Note>
+      Deleting `config.toml` resets all preferences (theme, expert mode, disable mode, multi-user mode) to defaults. Your debloat actions are not affected.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Restore backup failed">
+    UAD's backup/restore feature saves the state of all system packages for a specific device and user configuration. Restore failures typically have one of two causes:
+
+    - **"user X doesn't exist"** — The backup was created with a different user configuration (e.g., a work profile that no longer exists). The user ID in the backup does not match any current user on the device.
+    - **"package not found"** — A package referenced in the backup no longer exists on the device, possibly because the device received a firmware update that changed the system image.
+
+    In either case, you can restore packages individually using the manual restore flow in UAD rather than using the full backup restore.
+  </Accordion>
+
+  <Accordion title="Work profile packages show as unavailable">
+    Work profiles managed by corporate MDM software (Mobile Device Management) are **protected profiles**. Android enforces security restrictions that prevent external tools, including ADB, from listing or modifying packages in protected managed profiles.
+
+    This is not a bug in UAD — it is an intentional Android security boundary. UAD will display a warning when a protected work profile is detected. Non-protected work profiles (e.g., personal work profiles created manually) can still be managed normally.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Log file locations
+
+Log files contain the full history of ADB commands and any errors UAD encountered. Always include the relevant log file when filing a bug report.
+
+| OS | Path |
+| --- | --- |
+| Linux | `~/.cache/uad/` |
+| Windows | `%LOCALAPPDATA%\uad\` |
+| macOS | `~/Library/Caches/uad/` |
+
+Log files are named `UAD_YYYYMMDD.log`. A new file is created each day; older files are preserved and not overwritten.

@@ -1,0 +1,121 @@
+---
+title: "Package list overview"
+description: "How UAD's community-curated package database is structured, updated, and used to identify bloatware on your device."
+---
+
+UAD maintains a community-curated database of Android system packages. Each entry documents what a package does, which category it belongs to, and how safely it can be removed. This database is the core of what makes UAD useful — without it, every package would be an unlabelled mystery.
+
+## How the database is kept up to date
+
+The package list is stored as a JSON file in the UAD GitHub repository. When UAD starts, it fetches the latest version directly from GitHub and caches it locally. This means the database can be updated — new packages added, descriptions improved, safety ratings revised — without requiring you to install a new version of UAD.
+
+<Note>
+  If UAD cannot reach GitHub at startup (e.g. no internet connection), it falls
+  back to the cached copy from your last successful update. If no cache exists,
+  it falls back to the version bundled at build time.
+</Note>
+
+The status bar in UAD shows the update state: **Checking updates...** while fetching, **Done (last was X ago)** once complete, or **Failed to check update!** if the download failed after retries.
+
+## Package categories
+
+Every package in the database belongs to one of the following lists. You can filter by list in the UAD interface using the **List** dropdown.
+
+<CardGroup cols={2}>
+  <Card title="AOSP" icon="robot">
+    Core Android Open Source Project packages. These are part of the base
+    Android platform and are present on virtually every Android device,
+    regardless of manufacturer.
+  </Card>
+  <Card title="Google" icon="google">
+    Google-specific apps and services — Play Store, GMS, Gmail, Maps, and
+    other first-party Google software bundled by OEMs.
+  </Card>
+  <Card title="OEM" icon="mobile">
+    Pre-installed apps and services added by the phone manufacturer (Samsung,
+    Xiaomi, Sony, etc.). These vary widely by brand and device model.
+  </Card>
+  <Card title="Carrier" icon="signal">
+    Bloatware added by mobile network operators (T-Mobile, Verizon, Orange,
+    etc.). Only present on carrier-branded devices.
+  </Card>
+  <Card title="Misc" icon="microchip">
+    Packages from chipset vendors and other hardware suppliers — Qualcomm,
+    MediaTek, and similar. Not tied to a specific OEM or carrier.
+  </Card>
+  <Card title="Pending" icon="clock">
+    Packages that have been identified but not yet fully documented or
+    categorised. Treat these with extra caution.
+  </Card>
+  <Card title="Unlisted" icon="circle-question">
+    Packages detected on your connected device that do not appear in the
+    database at all. No safety guidance is available; remove at your own risk.
+  </Card>
+</CardGroup>
+
+## Package data fields
+
+Each entry in the database maps to the following fields, drawn from the `Package` struct in `uad_lists.rs`:
+
+| Field          | Type             | Description                                                                 |
+| -------------- | ---------------- | --------------------------------------------------------------------------- |
+| `id`           | String           | The Android package name, e.g. `com.google.android.gms`                    |
+| `list`         | UadList enum     | Which category the package belongs to (AOSP, Google, OEM, etc.)            |
+| `description`  | String           | Human-readable explanation of what the package does                         |
+| `removal`      | Removal enum     | Safety rating: Recommended, Advanced, Expert, Unsafe, or Unlisted          |
+| `dependencies` | Array of strings | Packages this one depends on — removing this may also require removing them |
+| `neededBy`     | Array of strings | Other packages that depend on this one — removing it may break them         |
+| `labels`       | Array of strings | Tags used for filtering and grouping                                        |
+
+## Example database entry
+
+The following is a real entry from `uad_lists.json`:
+
+```json
+{
+  "id": "com.sonyericsson.idd.agent",
+  "list": "Oem",
+  "description": "Anonymous Usage Stats\nUsed to send \"anonymous\" information about how you use your Sony Smartphone to Sony servers.\nNobody knows how these info are anonymized...\n",
+  "dependencies": [],
+  "neededBy": [],
+  "labels": [],
+  "removal": "Recommended"
+}
+```
+
+And an entry with explicit dependency information:
+
+```json
+{
+  "id": "com.sonyericsson.mtp",
+  "list": "Oem",
+  "description": "MTP extension service\nNeeded to transfer data from phone to PC through MTP (Media Transfer Protocol).",
+  "dependencies": [],
+  "neededBy": [],
+  "labels": [],
+  "removal": "Expert"
+}
+```
+
+## Community-maintained
+
+The package database is entirely community-driven. Every description, safety rating, and dependency link was contributed by users who tested removals on their own devices and reported back. If you encounter a package that is missing, mis-categorised, or has an outdated description, contributions are welcome.
+
+<CardGroup cols={2}>
+  <Card
+    title="Contributing guide"
+    icon="github"
+    href="https://github.com/0x192/universal-android-debloater/wiki"
+  >
+    Learn how to add new packages, improve descriptions, and update safety
+    ratings in the UAD database.
+  </Card>
+  <Card
+    title="Removal recommendations"
+    icon="shield-check"
+    href="/package-lists/removal-recommendations"
+  >
+    Understand what the five safety ratings mean and how to decide what is safe
+    to remove on your device.
+  </Card>
+</CardGroup>
